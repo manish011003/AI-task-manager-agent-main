@@ -1,0 +1,63 @@
+Of course. Here is a breakdown of the application's architecture and the technology stack it uses:
+
+### Overall Architecture
+
+This application is built on a client-server model, with a clear separation between the backend (the "brains" of the operation) and the frontend (the user interface).
+
+*   **Backend (`main.py`):** A Python application that serves a WebSocket endpoint. This is where the AI agent lives, and it handles all the core logic of task management.
+*   **Frontend (`frontend.py`):** A web-based user interface that allows you to interact with the backend agent in a chat-like format.
+*   **Communication:** The frontend and backend communicate in real-time using the **WebSocket** protocol. This allows for a responsive, conversational experience.
+
+---
+
+### Backend (`main.py`)
+
+The backend is the core of the application. It's responsible for understanding your requests, using its tools to manage tasks, and communicating with external services like Notion and OpenAI.
+
+**Tech Stack:**
+
+*   **FastAPI:** A modern, high-performance Python web framework used to build the API and the WebSocket endpoint. It's known for its speed and ease of use.
+*   **Uvicorn:** An ASGI (Asynchronous Server Gateway Interface) server that runs the FastAPI application. It's responsible for handling the incoming network requests.
+*   **OpenAI API:** This is used to access the powerful language models (like GPT-4o) that power the AI agent. The agent uses the model's reasoning capabilities to understand your requests and decide which tools to use.
+*   **`openai-agents` library:** This library provides the core building blocks for creating the AI agent, including the `Agent` and `Runner` classes, and the `@function_tool` decorator.
+*   **Pydantic:** Used for data validation and settings management. The `ChatMessage` and `ChatResponse` classes in `main.py` are Pydantic models that ensure the data exchanged between the frontend and backend is well-structured.
+*   **`python-dotenv`:** This library is used to load environment variables from the `.env` file, which is where you store your API keys and other secrets.
+*   **`requests`:** A popular Python library for making HTTP requests. It's used to communicate with the Notion API.
+
+**Key Components:**
+
+*   **WebSocket Endpoint (`/ws/chat`):** This is the main communication channel between the frontend and the backend. It's a persistent connection that allows for real-time, two-way communication.
+*   **Task Management Tools:** These are the functions decorated with `@function_tool` (e.g., `create_task`, `list_tasks`). These are the "tools" that the AI agent can use to interact with the Notion database.
+*   **Notion Integration:** The backend includes functions that wrap the Notion API. These functions are responsible for creating, listing, updating, and deleting tasks in your Notion database.
+*   **Session Management:** The application uses a simple in-memory list (`conversation`) to maintain the context of the conversation. This allows the agent to remember previous messages in the same session.
+
+---
+
+### Frontend (`frontend.py`)
+
+The frontend is a simple, web-based interface for interacting with the backend agent.
+
+**Tech Stack:**
+
+*   **Streamlit:** A Python library that makes it easy to create and share beautiful, custom web apps for machine learning and data science. It's used to build the entire user interface, including the chat window, input box, and sidebar.
+*   **`websockets` library:** This library is used to establish and manage the WebSocket connection to the backend server.
+
+**Key Components:**
+
+*   **User Interface:** The entire UI is built with Streamlit components (`st.chat_input`, `st.chat_message`, `st.sidebar`, etc.).
+*   **WebSocket Client:** The `send_websocket_message` function is responsible for connecting to the backend WebSocket, sending the user's message, and waiting for the agent's response.
+*   **Chat Interface:** The frontend maintains the chat history in the `st.session_state.messages` list, which is used to display the conversation in the chat window.
+
+---
+
+### Communication Protocol
+
+*   **WebSocket:** The primary communication protocol, providing a persistent, low-latency connection between the frontend and backend.
+*   **JSON (JavaScript Object Notation):** Messages exchanged over the WebSocket are in JSON format. The `ChatMessage` and `ChatResponse` Pydantic models in the backend define the structure of these messages.
+
+---
+
+### Tooling and External Services
+
+*   **Notion API:** Used as the persistent data store for the tasks. The backend sends requests to the Notion API to manage the tasks in your database.
+*   **OpenAI API:** Provides the language model that powers the AI agent's intelligence and decision-making capabilities.

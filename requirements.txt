@@ -1,0 +1,10 @@
+pydantic
+asyncio
+dotenv
+fastapi
+uvicorn
+openai
+requests
+websockets
+streamlit
+openai-agents
